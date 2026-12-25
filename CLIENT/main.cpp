@@ -4,6 +4,28 @@
 #include "stb_image.h"
 #include "Network.h"
 
+#define TQUEUE_LENGTH 2000
+
+    // ----------------------------------------------------------------------------- //
+    // Macros for descriptions of tasks in the queue, when they begin and end        //
+    // ----------------------------------------------------------------------------- //
+
+    // Beginning about an instruction about a debug walk
+
+#define TQUEUE_BLOCK_WALK_BEGIN 1
+
+    // Direction of a debug walk
+
+#define TQUEUE_BLOCK_WALK_DIR_LEFT 2
+#define TQUEUE_BLOCK_WALK_DIR_RIGHT 3
+#define TQUEUE_BLOCK_WALK_DIR_UP 4
+#define TQUEUE_BLOCK_WALK_DIR_DOWN 5
+
+    // Termination of an debug walk instruction
+
+#define TQUEUE_BLOCK_TERMINATION 6
+
+
 int nudge = 0;
 int findindex = 6;
 
@@ -11,12 +33,68 @@ int findindex = 6;
 using namespace std;
 #define game_state_off 42
 
+int xy = 0;
+
+// Task queue
+
+char task_queue[TQUEUE_LENGTH];
+
 char i;
 
 bool tacked_south, tacked_north, tacked_east, tacked_west = false;
 
+void establish_connection () {
+
+}
+
+void Add_Walk_Event() {
+
+     for (int task_queue_position = 0;  task_queue_position != TQUEUE_LENGTH; task_queue_position++)
+     {
+         if (task_queue[task_queue_position] == 0)
+         {
+             task_queue[task_queue_position] = TQUEUE_BLOCK_WALK_BEGIN;
+             task_queue[task_queue_position + 1] = TQUEUE_BLOCK_WALK_DIR_LEFT;
+             task_queue[task_queue_position + 2] = TQUEUE_BLOCK_TERMINATION;
+
+             task_queue_position = TQUEUE_LENGTH;
+             printf("[%c %c %c] \n"task_queue[task_queue_position],
+                    task_queue[task_queue_position + 1],
+                    task_queue[task_queue_position + 2]);
+         }
+     }
+     printf("Debug walk event instruction created \n");
+
+
+}
+
+       //__________________________
+Uint32 Create_Five_Walk_Events(Uint32 Interval, void*) {
+
+
+    // ---------------------------------------- //
+    // Check if the task queue is empty         //
+    // ---------------------------------------- //
+    if (task_queue[0] != 0)
+      {
+
+      }
+
+        return 1002;
+}
+
 int main( int argc, char* args[] )
 {
+
+    // ------------------------------------------------------------------- //
+    // Setting all task queue array values to a terminating value          //
+    // ------------------------------------------------------------------- //
+
+    printf("Setting all task queue array values to a terminating value...\n ");
+    for (int ink = 0; ink <= TQUEUE_LENGTH; ink++)
+    {
+        task_queue[ink] = 0;
+    }
 
     // ------------------------- //
     // Starting SDL_net          //
@@ -31,10 +109,8 @@ int main( int argc, char* args[] )
     }
 
     printf("SDL_net initialized\n");
-
     cout << "Enter the IP address to connect to:" << endl;
     cin >> ip_address_input;
-
     cout << "Enter a forwarded port to use:" << endl;
     cin >> port_input;
 
@@ -69,7 +145,7 @@ int main( int argc, char* args[] )
             printf("Connected\n");
         }
     }
-    /* Try ports in the range {CHAT_PORT - CHAT_PORT+10} */
+
     for ( i=0; (udpsock == NULL) && i<1338; ++i ) {
         udpsock = SDLNet_UDP_Open(1338+i);
     }
@@ -79,7 +155,6 @@ int main( int argc, char* args[] )
         printf("Couldn't create UDP endpoint\n");
     }
 
-    /* Allocate the socket set for polling the network */
     socketset = SDLNet_AllocSocketSet(2);
     if ( socketset == NULL ) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
@@ -89,7 +164,23 @@ int main( int argc, char* args[] )
     SDLNet_TCP_AddSocket(socketset, tcpsock);
     SDLNet_UDP_AddSocket(socketset, udpsock);
 
-    printf("This is an SDL_net test designed to gauge the effectiveness of a task queue containing instructions for actions such as walking and talking on a network-enabled game (...) ", ip_address_input);
+    printf("This is an SDL_net test designed to gauge the effectiveness of a task queue containing instructions for actions such as walking and talking on a network-enabled game (...) \n", ip_address_input);
 
-	return 0;
+    SDL_Delay(30);
+
+    // -------------------------------------- //
+    // A timer to automatically create events //
+    // -------------------------------------- //
+
+    SDL_AddTimer(1000, Create_Five_Walk_Events, nullptr);
+
+    while( game_state_systems != game_state_off )
+		{
+
+    // Network is handled first?
+
+    HandleNet();
+
+		}
+
 }

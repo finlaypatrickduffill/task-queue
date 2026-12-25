@@ -25,6 +25,13 @@
 
 #define TQUEUE_BLOCK_TERMINATION 6
 
+    // I'm labelling tasks with a length of 4 as TASK_SIMPLE for some reason
+
+#define TASK_SIMPLE 4
+
+    // 200 is intended as the maximum instruction length (in chars)
+
+#define MAX_INSTRUCTION_LENGTH 200
 
 int nudge = 0;
 int findindex = 6;
@@ -47,7 +54,7 @@ void establish_connection () {
 
 }
 
-void Add_Walk_Event() {
+void Add_LWalk_Event() {
 
      for (int task_queue_position = 0;  task_queue_position != TQUEUE_LENGTH; task_queue_position++)
      {
@@ -58,13 +65,13 @@ void Add_Walk_Event() {
              task_queue[task_queue_position + 2] = TQUEUE_BLOCK_TERMINATION;
 
              task_queue_position = TQUEUE_LENGTH;
-             printf("[%c %c %c] \n"task_queue[task_queue_position],
+             printf("[%c %c %c] \n", task_queue[task_queue_position],
                     task_queue[task_queue_position + 1],
                     task_queue[task_queue_position + 2]);
          }
      }
-     printf("Debug walk event instruction created \n");
 
+     printf("Debug walk event instruction created. \n");
 
 }
 
@@ -77,10 +84,29 @@ Uint32 Create_Five_Walk_Events(Uint32 Interval, void*) {
     // ---------------------------------------- //
     if (task_queue[0] != 0)
       {
-
+            Add_LWalk_Event();
+      }
+      else
+      {
+            printf("Task queue isn't cleared so new events won't be created. \n");
       }
 
         return 1002;
+}
+
+// This function sends the next task
+
+void send_next_task() {
+
+    char finalsend[MAX_INSTRUCTION_LENGTH];
+    if (task_queue[0] == TQUEUE_BLOCK_WALK_BEGIN)
+    {
+        task_queue[task_queue_position] = TQUEUE_BLOCK_WALK_BEGIN;
+        task_queue[task_queue_position + 1] = TQUEUE_BLOCK_WALK_DIR_LEFT;
+        task_queue[task_queue_position + 2] = TQUEUE_BLOCK_TERMINATION;
+        SDLNet_TCP_Send(tcpsock, finalsend, TASK_SIMPLE);
+    }
+
 }
 
 int main( int argc, char* args[] )
